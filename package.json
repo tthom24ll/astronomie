@@ -1,0 +1,23 @@
+{
+  "name": "astronomie",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tthom24ll/astronomie.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/tthom24ll/astronomie/issues"
+  },
+  "homepage": "https://github.com/tthom24ll/astronomie#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
