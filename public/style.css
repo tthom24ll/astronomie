@@ -1,0 +1,28 @@
+/* Centrer tout le contenu du body */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;  /* centre horizontalement */
+  align-items: center;      /* centre verticalement */
+  background-color: #f0f0f0; 
+}
+
+/* Style du bouton */
+#button_moon {
+  background-color: #fdf6e3;   
+  color: #333;                
+  padding: 1rem 2rem;          /* espace autour du texte */
+  font-size: 1.5rem;           
+  border: none;
+  border-radius: 8px;          /* coins arrondis */
+  cursor: pointer;
+  text-align: center;
+  max-width: 90vw;             /* évite que le bouton dépasse sur petits écrans */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s;
+}
+
+#button_moon:hover {
+  background-color: #eee2c4; /* un peu plus foncé au survol */
+}
