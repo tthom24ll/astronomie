@@ -1,7 +1,8 @@
 {
- "latitude": 46.7402752,
+  "latitude": 46.7402752,
   "longitude": 5.9047936,
-  "ascension_droite_heures": 0.046472,
-  "declinaison_degres": 0.938974,
-  "distance_km": 375077.22
+  "ascension_droite_heures": 0.185694,
+  "declinaison_degres": 1.795613,
+  "distance_km": 374140.6,
+  "temps_sideral_local_heures": 14.454784
 }

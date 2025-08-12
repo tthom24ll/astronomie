@@ -32,7 +32,8 @@ app.post('/location', async (req, res) => {
       longitude,
       ascension_droite_heures: response.data.ascension_droite_heures,
       declinaison_degres: response.data.declinaison_degres,
-      distance_km: response.data.distance_km
+      distance_km: response.data.distance_km,
+      temps_sideral_local_heures : response.data.temps_sideral_local_heures
     };
 
     // Écriture dans le fichier JSON

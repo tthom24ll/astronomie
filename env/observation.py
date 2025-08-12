@@ -24,18 +24,21 @@ def get_moon_position():
     # Temps actuel
     t = ts.now()
 
-    # Observation
+    # Observation de la Lune
     astrometric = observer.at(t).observe(moon).apparent()
     ra, dec, distance = astrometric.radec()
+
+    # Temps sidéral local (en heures)
+    lst = (t.gmst + longitude / 15.0) % 24  # % 24 pour rester entre 0 et 24h
 
     result = {
         "ascension_droite_heures": round(ra.hours, 6),
         "declinaison_degres": round(dec.degrees, 6),
-        "distance_km": round(distance.km, 2)
+        "distance_km": round(distance.km, 2),
+        "temps_sideral_local_heures": round(lst, 6)
     }
 
     return jsonify(result)
 
 if __name__ == '__main__':
     app.run(port=5000, host="0.0.0.0")
-
