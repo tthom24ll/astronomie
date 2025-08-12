@@ -1,23 +1,41 @@
+from flask import Flask, request, jsonify
 from skyfield.api import load, Topos
 
-# 1. Charger les éphémérides
-eph = load('de421.bsp')  # Éphémérides JPL de la NASA
+app = Flask(__name__)
+
+# Charger les éphémérides JPL
+eph = load('de421.bsp')
 earth, moon = eph['earth'], eph['moon']
-
-# 2. Charger l'heure actuelle
 ts = load.timescale()
-t = ts.now()  # ou ts.utc(2025, 8, 4, 22, 0, 0)
 
-# 3. Optionnel : observateur terrestre
-# Exemple : Toulouse
-observer = earth + Topos(latitude_degrees=43.6045, longitude_degrees=1.444)
+@app.route('/moon', methods=['POST'])
+def get_moon_position():
+    data = request.get_json()
 
-# 4. Calcul de la position apparente
-astrometric = observer.at(t).observe(moon).apparent()
+    latitude = data.get('latitude')
+    longitude = data.get('longitude')
 
-# 5. Extraire ascension droite et déclinaison
-ra, dec, distance = astrometric.radec()
+    if latitude is None or longitude is None:
+        return jsonify({"error": "Latitude et longitude requises"}), 400
 
-print(f"Ascension droite : {ra.hours:.6f} heures")
-print(f"Déclinaison : {dec.degrees:.6f} degrés")
-print(f"Distance : {distance.km:.2f} km")
+    # Observateur
+    observer = earth + Topos(latitude_degrees=latitude, longitude_degrees=longitude)
+
+    # Temps actuel
+    t = ts.now()
+
+    # Observation
+    astrometric = observer.at(t).observe(moon).apparent()
+    ra, dec, distance = astrometric.radec()
+
+    result = {
+        "ascension_droite_heures": round(ra.hours, 6),
+        "declinaison_degres": round(dec.degrees, 6),
+        "distance_km": round(distance.km, 2)
+    }
+
+    return jsonify(result)
+
+if __name__ == '__main__':
+    app.run(port=5000, host="0.0.0.0")
+

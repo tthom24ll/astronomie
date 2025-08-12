@@ -1,14 +1,7 @@
-[
-  {
-    "latitude": 45.1739648,
-    "longitude": 1.7268736
-  },
-  {
-    "latitude": 45.1739648,
-    "longitude": 1.7268736
-  },
-  {
-    "latitude": 45.1739648,
-    "longitude": 1.7268736
-  }
-]
+{
+ "latitude": 46.7402752,
+  "longitude": 5.9047936,
+  "ascension_droite_heures": 0.046472,
+  "declinaison_degres": 0.938974,
+  "distance_km": 375077.22
+}

@@ -1,6 +1,8 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const axios = require('axios');
+
 const app = express();
 
 app.use(express.json());
@@ -8,49 +10,48 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const filePath = path.join(__dirname, 'positions.json');
 
-// S'assure que le fichier existe et contient au moins un tableau vide
+// Si le fichier n'existe pas, on crée un objet vide
 if (!fs.existsSync(filePath)) {
-  fs.writeFileSync(filePath, '[]');
+  fs.writeFileSync(filePath, JSON.stringify({}, null, 2));
 }
 
-app.post('/location', (req, res) => {
+app.post('/location', async (req, res) => {
   const { latitude, longitude } = req.body;
 
   if (typeof latitude !== 'number' || typeof longitude !== 'number') {
     return res.status(400).json({ error: 'Latitude ou longitude invalide' });
   }
 
-  // Lecture du contenu existant
-  fs.readFile(filePath, 'utf8', (err, data) => {
-    if (err) {
-      console.error("Erreur lecture JSON :", err);
-      return res.status(500).json({ error: 'Erreur lecture fichier' });
-    }
+  try {
+    // Appel au serveur Python pour calculer les données lunaires
+    const response = await axios.post('http://localhost:5000/moon', { latitude, longitude });
 
-    let positions = [];
-    try {
-      positions = JSON.parse(data);
-    } catch (parseErr) {
-      console.error("Erreur parse JSON :", parseErr);
-      return res.status(500).json({ error: 'Fichier JSON invalide' });
-    }
+    // Fusion des données position + lune
+    const dataToSave = {
+      latitude,
+      longitude,
+      ascension_droite_heures: response.data.ascension_droite_heures,
+      declinaison_degres: response.data.declinaison_degres,
+      distance_km: response.data.distance_km
+    };
 
-    // Ajout de la nouvelle position
-    positions.push({ latitude, longitude });
+    // Écriture dans le fichier JSON
+    fs.writeFileSync(filePath, JSON.stringify(dataToSave, null, 2));
 
-    // Réécriture du fichier avec la nouvelle liste
-    fs.writeFile(filePath, JSON.stringify(positions, null, 2), (err) => {
-      if (err) {
-        console.error("Erreur écriture JSON :", err);
-        return res.status(500).json({ error: 'Erreur écriture fichier' });
-      }
+    console.log("Données mises à jour :", dataToSave);
 
-      console.log("Position ajoutée :", { latitude, longitude });
-      res.json({ status: 'Position enregistrée' });
+    res.json({
+      status: 'Position et données lunaires enregistrées',
+      data: dataToSave
     });
-  });
+
+  } catch (err) {
+    console.error("Erreur appel API Python :", err.message);
+    res.status(500).json({ error: 'Impossible de contacter le serveur Python' });
+  }
 });
+
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Serveur en ligne sur http://localhost:${PORT}`);
+  console.log(`Serveur Node.js en ligne sur http://localhost:${PORT}`);
 });
